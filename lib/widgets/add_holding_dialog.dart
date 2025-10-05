@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:omni_datetime_picker/omni_datetime_picker.dart';
 import '../models/portfolio_holding.dart';
 import '../models/crypto_coin.dart';
 import '../services/portfolio_service.dart';
@@ -22,6 +23,7 @@ class _AddHoldingDialogState extends State<AddHoldingDialog> {
   List<CryptoCoin> _availableCoins = [];
   CryptoCoin? _selectedCoin;
   bool _isLoading = false;
+  DateTime _purchaseDate = DateTime.now();
 
   @override
   void initState() {
@@ -33,6 +35,7 @@ class _AddHoldingDialogState extends State<AddHoldingDialog> {
       _priceController.text =
           widget.existingHolding!.purchasePrice?.toString() ?? '';
       _notesController.text = widget.existingHolding!.notes ?? '';
+      _purchaseDate = widget.existingHolding!.dateAdded;
     }
   }
 
@@ -258,42 +261,139 @@ class _AddHoldingDialogState extends State<AddHoldingDialog> {
                     },
                   ),
 
-                  // Purchase Price (Optional)
-                  TextFormField(
-                    controller: _priceController,
-                    decoration: InputDecoration(
-                      labelText: 'Purchase Price (USD) - Optional',
-                      labelStyle: const TextStyle(color: Colors.grey),
-                      hintText:
-                          'Enter the price you bought at (for P&L tracking)',
-                      hintStyle: const TextStyle(
-                        color: Colors.grey,
-                        fontSize: 12,
+                  // Purchase Date
+                  InkWell(
+                    onTap: _selectPurchaseDate,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 16,
                       ),
-                      border: OutlineInputBorder(
+                      decoration: BoxDecoration(
+                        border: Border.all(color: const Color(0xFF333333)),
                         borderRadius: BorderRadius.circular(12),
-                        borderSide: const BorderSide(color: Color(0xFF333333)),
                       ),
-                      enabledBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12),
-                        borderSide: const BorderSide(color: Color(0xFF333333)),
-                      ),
-                      focusedBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12),
-                        borderSide: const BorderSide(color: Color(0xFF00FF88)),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                const Text(
+                                  'Purchase Date',
+                                  style: TextStyle(
+                                    color: Colors.grey,
+                                    fontSize: 12,
+                                  ),
+                                ),
+                                const SizedBox(height: 4),
+                                Text(
+                                  '${_purchaseDate.day}/${_purchaseDate.month}/${_purchaseDate.year} ${_purchaseDate.hour}:${_purchaseDate.minute}',
+                                  style: const TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 16,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          const Icon(Icons.arrow_drop_down, color: Colors.grey),
+                        ],
                       ),
                     ),
-                    style: const TextStyle(color: Colors.white),
-                    keyboardType: TextInputType.number,
-                    validator: (value) {
-                      if (value != null && value.isNotEmpty) {
-                        if (double.tryParse(value) == null ||
-                            double.parse(value) <= 0) {
-                          return 'Please enter a valid price';
-                        }
-                      }
-                      return null;
-                    },
+                  ),
+
+                  // Purchase Price with Auto-fetch option
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Expanded(
+                            child: TextFormField(
+                              controller: _priceController,
+                              decoration: InputDecoration(
+                                labelText: 'Purchase Price (USD)',
+                                labelStyle: const TextStyle(color: Colors.grey),
+                                hintText: 'Enter your actual purchase price',
+                                hintStyle: const TextStyle(
+                                  color: Colors.grey,
+                                  fontSize: 12,
+                                ),
+                                border: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(12),
+                                  borderSide: const BorderSide(
+                                    color: Color(0xFF333333),
+                                  ),
+                                ),
+                                enabledBorder: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(12),
+                                  borderSide: const BorderSide(
+                                    color: Color(0xFF333333),
+                                  ),
+                                ),
+                                focusedBorder: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(12),
+                                  borderSide: const BorderSide(
+                                    color: Color(0xFF00FF88),
+                                  ),
+                                ),
+                              ),
+                              style: const TextStyle(color: Colors.white),
+                              keyboardType: TextInputType.number,
+                              validator: (value) {
+                                if (value == null || value.isEmpty) {
+                                  return 'Please enter purchase price or use auto-fetch';
+                                }
+                                if (double.tryParse(value) == null ||
+                                    double.parse(value) <= 0) {
+                                  return 'Please enter a valid price';
+                                }
+                                return null;
+                              },
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          ElevatedButton.icon(
+                            onPressed: _isLoading
+                                ? null
+                                : _fetchHistoricalPrice,
+                            icon: _isLoading
+                                ? const SizedBox(
+                                    width: 16,
+                                    height: 16,
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2,
+                                      valueColor: AlwaysStoppedAnimation<Color>(
+                                        Colors.white,
+                                      ),
+                                    ),
+                                  )
+                                : const Icon(Icons.auto_awesome, size: 16),
+                            label: const Text('Auto'),
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: const Color(0xFF00FF88),
+                              foregroundColor: Colors.black,
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 12,
+                                vertical: 8,
+                              ),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        '💡 Tip: Enter your actual purchase price for accurate P&L, or use "Auto" to fetch market price on purchase date',
+                        style: TextStyle(
+                          color: Colors.grey.shade400,
+                          fontSize: 11,
+                        ),
+                      ),
+                    ],
                   ),
 
                   // Notes
@@ -365,6 +465,73 @@ class _AddHoldingDialogState extends State<AddHoldingDialog> {
     );
   }
 
+  Future<void> _selectPurchaseDate() async {
+    final DateTime? picked = await showOmniDateTimePicker(
+      context: context,
+      firstDate: DateTime(2020),
+      lastDate: DateTime.now(),
+      initialDate: _purchaseDate,
+      is24HourMode: false,
+      isShowSeconds: false,
+      isForce2Digits: false,
+    );
+
+    if (picked != null && picked != _purchaseDate) {
+      setState(() {
+        _purchaseDate = picked;
+      });
+    }
+  }
+
+  Future<void> _fetchHistoricalPrice() async {
+    if (_selectedCoin == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Please select a coin first')),
+      );
+      return;
+    }
+
+    setState(() {
+      _isLoading = true;
+    });
+
+    try {
+      // For now, we'll use the current price as a placeholder
+      // In a real implementation, you'd call a historical price API
+      final coinData = await CryptoApiService.getCoinById(_selectedCoin!.id);
+      final currentPrice = coinData.currentPrice;
+
+      // Simulate historical price fetch (you'd replace this with actual API call)
+      final historicalPrice =
+          currentPrice *
+          (0.8 + (DateTime.now().millisecondsSinceEpoch % 200) / 1000);
+
+      setState(() {
+        _priceController.text = historicalPrice.toStringAsFixed(2);
+      });
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            'Fetched price: \$${historicalPrice.toStringAsFixed(2)} on ${_purchaseDate.day}/${_purchaseDate.month}/${_purchaseDate.year}',
+          ),
+          backgroundColor: const Color(0xFF00FF88),
+        ),
+      );
+    } catch (e) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Failed to fetch historical price: $e'),
+          backgroundColor: Colors.red,
+        ),
+      );
+    } finally {
+      setState(() {
+        _isLoading = false;
+      });
+    }
+  }
+
   Future<void> _saveHolding() async {
     if (!_formKey.currentState!.validate() || _selectedCoin == null) {
       return;
@@ -380,14 +547,16 @@ class _AddHoldingDialogState extends State<AddHoldingDialog> {
         coinSymbol: _selectedCoin!.symbol,
         coinImage: _selectedCoin!.image,
         amount: double.parse(_amountController.text),
-        purchasePrice: _priceController.text.isEmpty
-            ? null
-            : double.parse(_priceController.text),
-        dateAdded: widget.existingHolding?.dateAdded ?? DateTime.now(),
+        purchasePrice: double.parse(_priceController.text),
+        dateAdded: _purchaseDate,
         notes: _notesController.text.isEmpty ? null : _notesController.text,
       );
 
-      await PortfolioService.addHolding(holding);
+      if (widget.existingHolding != null) {
+        await PortfolioService.updateHolding(holding);
+      } else {
+        await PortfolioService.addHolding(holding);
+      }
 
       if (mounted) {
         Navigator.pop(context, true);

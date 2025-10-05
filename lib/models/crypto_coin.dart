@@ -11,6 +11,12 @@ class CryptoCoin {
   final double low24h;
   final double priceChange24h;
   final double priceChangePercentage24h;
+  final double priceChangePercentage7d;
+  final double priceChangePercentage14d;
+  final double priceChangePercentage30d;
+  final double priceChangePercentage60d;
+  final double priceChangePercentage200d;
+  final double priceChangePercentage1y;
   final double marketCapChange24h;
   final double marketCapChangePercentage24h;
   final double circulatingSupply;
@@ -38,6 +44,12 @@ class CryptoCoin {
     required this.low24h,
     required this.priceChange24h,
     required this.priceChangePercentage24h,
+    required this.priceChangePercentage7d,
+    required this.priceChangePercentage14d,
+    required this.priceChangePercentage30d,
+    required this.priceChangePercentage60d,
+    required this.priceChangePercentage200d,
+    required this.priceChangePercentage1y,
     required this.marketCapChange24h,
     required this.marketCapChangePercentage24h,
     required this.circulatingSupply,
@@ -73,6 +85,12 @@ class CryptoCoin {
     'low_24h': low24h,
     'price_change_24h': priceChange24h,
     'price_change_percentage_24h': priceChangePercentage24h,
+    'price_change_percentage_7d': priceChangePercentage7d,
+    'price_change_percentage_14d': priceChangePercentage14d,
+    'price_change_percentage_30d': priceChangePercentage30d,
+    'price_change_percentage_60d': priceChangePercentage60d,
+    'price_change_percentage_200d': priceChangePercentage200d,
+    'price_change_percentage_1y': priceChangePercentage1y,
     'market_cap_change_24h': marketCapChange24h,
     'market_cap_change_percentage_24h': marketCapChangePercentage24h,
     'circulating_supply': circulatingSupply,
@@ -103,6 +121,18 @@ class CryptoCoin {
       priceChange24h: (json['price_change_24h'] ?? 0).toDouble(),
       priceChangePercentage24h: (json['price_change_percentage_24h'] ?? 0)
           .toDouble(),
+      priceChangePercentage7d: (json['price_change_percentage_7d'] ?? 0)
+          .toDouble(),
+      priceChangePercentage14d: (json['price_change_percentage_14d'] ?? 0)
+          .toDouble(),
+      priceChangePercentage30d: (json['price_change_percentage_30d'] ?? 0)
+          .toDouble(),
+      priceChangePercentage60d: (json['price_change_percentage_60d'] ?? 0)
+          .toDouble(),
+      priceChangePercentage200d: (json['price_change_percentage_200d'] ?? 0)
+          .toDouble(),
+      priceChangePercentage1y: (json['price_change_percentage_1y'] ?? 0)
+          .toDouble(),
       marketCapChange24h: (json['market_cap_change_24h'] ?? 0).toDouble(),
       marketCapChangePercentage24h:
           (json['market_cap_change_percentage_24h'] ?? 0).toDouble(),
@@ -126,6 +156,15 @@ class CryptoCoin {
     final marketData = json['market_data'] ?? {};
     final sparkline = json['sparkline_in_7d'] ?? {};
 
+    // Debug sparkline data
+    print('Debug: Raw sparkline data for ${json['id']}: $sparkline');
+    if (sparkline['price'] != null) {
+      print('Debug: Sparkline price data length: ${sparkline['price'].length}');
+      print(
+        'Debug: First few sparkline values: ${sparkline['price'].take(5).toList()}',
+      );
+    }
+
     return CryptoCoin(
       id: json['id'] ?? '',
       name: json['name'] ?? '',
@@ -139,6 +178,18 @@ class CryptoCoin {
       low24h: (marketData['low_24h']?['usd'] ?? 0).toDouble(),
       priceChange24h: (marketData['price_change_24h'] ?? 0).toDouble(),
       priceChangePercentage24h: (marketData['price_change_percentage_24h'] ?? 0)
+          .toDouble(),
+      priceChangePercentage7d: (marketData['price_change_percentage_7d'] ?? 0)
+          .toDouble(),
+      priceChangePercentage14d: (marketData['price_change_percentage_14d'] ?? 0)
+          .toDouble(),
+      priceChangePercentage30d: (marketData['price_change_percentage_30d'] ?? 0)
+          .toDouble(),
+      priceChangePercentage60d: (marketData['price_change_percentage_60d'] ?? 0)
+          .toDouble(),
+      priceChangePercentage200d:
+          (marketData['price_change_percentage_200d'] ?? 0).toDouble(),
+      priceChangePercentage1y: (marketData['price_change_percentage_1y'] ?? 0)
           .toDouble(),
       marketCapChange24h: (marketData['market_cap_change_24h'] ?? 0).toDouble(),
       marketCapChangePercentage24h:

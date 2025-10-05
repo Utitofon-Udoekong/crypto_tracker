@@ -4,6 +4,7 @@ import '../models/portfolio_holding.dart';
 import '../services/portfolio_service.dart';
 import '../widgets/add_holding_dialog.dart';
 import '../widgets/formatted_number_text.dart';
+import 'settings_screen.dart';
 
 class PortfolioScreen extends StatefulWidget {
   const PortfolioScreen({super.key});
@@ -14,16 +15,217 @@ class PortfolioScreen extends StatefulWidget {
 
 class _PortfolioScreenState extends State<PortfolioScreen> {
   double _totalBalance = 0.0;
-  double _change24h = 0.0;
+  double _portfolioChange = 0.0;
   List<Map<String, dynamic>> _holdings = [];
+  List<Map<String, dynamic>> _filteredHoldings = [];
   List<double> _performanceData = [];
-  String _selectedTimeRange = '1M';
+  String _selectedTimeRange = '1D';
+  String _effectiveTimeRange = '1D';
+  String _selectedFilter = 'All Assets';
+  String _selectedSort = 'Sort by Value';
   bool _isLoading = true;
+  List<String> _validTimeRanges = ['1D', '1W', '1M', '1Y', 'ALL'];
+
+  // Filter options
+  final List<String> _filterOptions = [
+    'All Assets',
+    'Profitable',
+    'Loss Making',
+    'Top Performers',
+  ];
+
+  // Sort options
+  final List<String> _sortOptions = [
+    'Sort by Value',
+    'Sort by P&L',
+    'Sort by % Change',
+    'Sort by Name',
+    'Sort by Date Added',
+  ];
 
   @override
   void initState() {
     super.initState();
     _loadPortfolioData();
+  }
+
+  // Apply filters and sorting to holdings
+  List<Map<String, dynamic>> _applyFiltersAndSort(
+    List<Map<String, dynamic>> holdings,
+  ) {
+    List<Map<String, dynamic>> filtered = List.from(holdings);
+
+    // Apply filter
+    switch (_selectedFilter) {
+      case 'Profitable':
+        filtered = filtered.where((holding) {
+          final profitLoss = holding['profitLoss'] as double;
+          return profitLoss > 0;
+        }).toList();
+        break;
+      case 'Loss Making':
+        filtered = filtered.where((holding) {
+          final profitLoss = holding['profitLoss'] as double;
+          return profitLoss < 0;
+        }).toList();
+        break;
+      case 'Top Performers':
+        filtered = filtered.where((holding) {
+          final profitLossPercentage =
+              holding['profitLossPercentage'] as double;
+          return profitLossPercentage > 10; // Top performers with >10% gain
+        }).toList();
+        break;
+      case 'All Assets':
+      default:
+        // No filtering
+        break;
+    }
+
+    // Apply sorting
+    switch (_selectedSort) {
+      case 'Sort by Value':
+        filtered.sort((a, b) {
+          final valueA = a['currentValue'] as double;
+          final valueB = b['currentValue'] as double;
+          return valueB.compareTo(valueA); // Descending
+        });
+        break;
+      case 'Sort by P&L':
+        filtered.sort((a, b) {
+          final pnlA = a['profitLoss'] as double;
+          final pnlB = b['profitLoss'] as double;
+          return pnlB.compareTo(pnlA); // Descending
+        });
+        break;
+      case 'Sort by % Change':
+        filtered.sort((a, b) {
+          final changeA = a['profitLossPercentage'] as double;
+          final changeB = b['profitLossPercentage'] as double;
+          return changeB.compareTo(changeA); // Descending
+        });
+        break;
+      case 'Sort by Name':
+        filtered.sort((a, b) {
+          final holdingA = a['holding'] as PortfolioHolding;
+          final holdingB = b['holding'] as PortfolioHolding;
+          return holdingA.coinName.compareTo(holdingB.coinName);
+        });
+        break;
+      case 'Sort by Date Added':
+        filtered.sort((a, b) {
+          final holdingA = a['holding'] as PortfolioHolding;
+          final holdingB = b['holding'] as PortfolioHolding;
+          return holdingB.dateAdded.compareTo(
+            holdingA.dateAdded,
+          ); // Descending (newest first)
+        });
+        break;
+    }
+
+    return filtered;
+  }
+
+  // Show filter options
+  void _showFilterOptions() {
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: const Color(0xFF1A1A1A),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (context) => Container(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text(
+              'Filter Holdings',
+              style: TextStyle(
+                color: Colors.white,
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            const SizedBox(height: 20),
+            ..._filterOptions.map(
+              (option) => ListTile(
+                title: Text(
+                  option,
+                  style: TextStyle(
+                    color: _selectedFilter == option
+                        ? const Color(0xFF00FF88)
+                        : Colors.white,
+                    fontWeight: _selectedFilter == option
+                        ? FontWeight.bold
+                        : FontWeight.normal,
+                  ),
+                ),
+                onTap: () {
+                  setState(() {
+                    _selectedFilter = option;
+                    _filteredHoldings = _applyFiltersAndSort(_holdings);
+                  });
+                  Navigator.pop(context);
+                },
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  // Show sort options
+  void _showSortOptions() {
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: const Color(0xFF1A1A1A),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (context) => Container(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text(
+              'Sort Holdings',
+              style: TextStyle(
+                color: Colors.white,
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            const SizedBox(height: 20),
+            ..._sortOptions.map(
+              (option) => ListTile(
+                title: Text(
+                  option,
+                  style: TextStyle(
+                    color: _selectedSort == option
+                        ? const Color(0xFF00FF88)
+                        : Colors.white,
+                    fontWeight: _selectedSort == option
+                        ? FontWeight.bold
+                        : FontWeight.normal,
+                  ),
+                ),
+                onTap: () {
+                  setState(() {
+                    _selectedSort = option;
+                    _filteredHoldings = _applyFiltersAndSort(_holdings);
+                  });
+                  Navigator.pop(context);
+                },
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 
   Future<void> _loadPortfolioData() async {
@@ -33,22 +235,54 @@ class _PortfolioScreenState extends State<PortfolioScreen> {
 
     try {
       final totalBalance = await PortfolioService.getTotalPortfolioValue();
-      final change24h = await PortfolioService.get24hChange();
+      final portfolioChange = await PortfolioService.getPortfolioChange(
+        _selectedTimeRange,
+      );
       final holdings = await PortfolioService.getHoldingsWithMarketData();
       final performanceData =
           await PortfolioService.getPortfolioPerformanceData(
             _selectedTimeRange,
           );
 
+      // Calculate valid time ranges and effective time range
+      List<String> validTimeRanges = PortfolioService.getValidTimeRanges(
+        holdings,
+      );
+      String effectiveTimeRange = _selectedTimeRange;
+
+      // If current selection is not valid, select the first valid option
+      if (!validTimeRanges.contains(_selectedTimeRange)) {
+        _selectedTimeRange = validTimeRanges.first;
+      }
+
+      if (holdings.isNotEmpty) {
+        // Find the earliest holding date
+        DateTime earliestDate = DateTime.now();
+        for (final holdingData in holdings) {
+          final holding = holdingData['holding'] as PortfolioHolding;
+          if (holding.dateAdded.isBefore(earliestDate)) {
+            earliestDate = holding.dateAdded;
+          }
+        }
+        effectiveTimeRange = PortfolioService.getEffectiveTimeRange(
+          _selectedTimeRange,
+          earliestDate,
+        );
+      }
+
       print('Debug: Performance data length: ${performanceData.length}');
       print('Debug: Performance data: $performanceData');
       print('Debug: Selected time range: $_selectedTimeRange');
+      print('Debug: Effective time range: $effectiveTimeRange');
 
       setState(() {
         _totalBalance = totalBalance;
-        _change24h = change24h;
+        _portfolioChange = portfolioChange;
         _holdings = holdings;
+        _filteredHoldings = _applyFiltersAndSort(holdings);
         _performanceData = performanceData;
+        _effectiveTimeRange = effectiveTimeRange;
+        _validTimeRanges = validTimeRanges;
         _isLoading = false;
       });
     } catch (e) {
@@ -77,9 +311,17 @@ class _PortfolioScreenState extends State<PortfolioScreen> {
             fontSize: 20,
           ),
         ),
-        actions: const [
-          Icon(Icons.settings, color: Colors.white),
-          SizedBox(width: 16),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.settings, color: Colors.white),
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (context) => const SettingsScreen()),
+              );
+            },
+          ),
+          const SizedBox(width: 16),
         ],
       ),
       body: _isLoading
@@ -100,6 +342,7 @@ class _PortfolioScreenState extends State<PortfolioScreen> {
                     Padding(
                       padding: const EdgeInsets.all(16),
                       child: Row(
+                        spacing: 16,
                         children: [
                           Expanded(
                             child: _buildSummaryCard(
@@ -116,16 +359,15 @@ class _PortfolioScreenState extends State<PortfolioScreen> {
                               ),
                             ),
                           ),
-                          const SizedBox(width: 16),
                           Expanded(
                             child: _buildSummaryCard(
-                              '24h Change',
+                              '$_effectiveTimeRange Change',
                               FormattedNumberText(
-                                _change24h,
+                                _portfolioChange,
                                 isCurrency: true,
                                 decimalDigits: 2,
                                 style: TextStyle(
-                                  color: _change24h >= 0
+                                  color: _portfolioChange >= 0
                                       ? const Color(0xFF00FF88)
                                       : Colors.red,
                                   fontSize: 20,
@@ -135,9 +377,9 @@ class _PortfolioScreenState extends State<PortfolioScreen> {
                               subtitle: Text(
                                 _totalBalance == 0
                                     ? '0.00%'
-                                    : '${_change24h >= 0 ? '+' : ''}${((_change24h / _totalBalance) * 100).toStringAsFixed(2)}%',
+                                    : '${_portfolioChange >= 0 ? '+' : ''}${((_portfolioChange / _totalBalance) * 100).toStringAsFixed(2)}%',
                                 style: TextStyle(
-                                  color: _change24h >= 0
+                                  color: _portfolioChange >= 0
                                       ? const Color(0xFF00FF88)
                                       : Colors.red,
                                   fontSize: 12,
@@ -251,13 +493,16 @@ class _PortfolioScreenState extends State<PortfolioScreen> {
                               range,
                             ) {
                               final isSelected = _selectedTimeRange == range;
+                              final isValid = _validTimeRanges.contains(range);
                               return GestureDetector(
-                                onTap: () {
-                                  setState(() {
-                                    _selectedTimeRange = range;
-                                  });
-                                  _loadPortfolioData();
-                                },
+                                onTap: isValid
+                                    ? () {
+                                        setState(() {
+                                          _selectedTimeRange = range;
+                                        });
+                                        _loadPortfolioData();
+                                      }
+                                    : null,
                                 child: Container(
                                   padding: const EdgeInsets.symmetric(
                                     horizontal: 16,
@@ -266,14 +511,26 @@ class _PortfolioScreenState extends State<PortfolioScreen> {
                                   decoration: BoxDecoration(
                                     color: isSelected
                                         ? const Color(0xFF00FF88)
-                                        : Colors.transparent,
+                                        : isValid
+                                        ? Colors.transparent
+                                        : const Color(0xFF0A0A0A),
                                     borderRadius: BorderRadius.circular(20),
+                                    border: isValid
+                                        ? Border.all(
+                                            color: isSelected
+                                                ? const Color(0xFF00FF88)
+                                                : const Color(0xFF333333),
+                                            width: 1,
+                                          )
+                                        : null,
                                   ),
                                   child: Text(
                                     range,
                                     style: TextStyle(
                                       color: isSelected
                                           ? Colors.black
+                                          : isValid
+                                          ? Colors.white
                                           : Colors.grey,
                                       fontWeight: FontWeight.w600,
                                     ),
@@ -296,16 +553,16 @@ class _PortfolioScreenState extends State<PortfolioScreen> {
                           Expanded(
                             child: _buildFilterButton(
                               icon: Icons.filter_list,
-                              text: 'All Assets',
-                              onTap: () {},
+                              text: _selectedFilter,
+                              onTap: () => _showFilterOptions(),
                             ),
                           ),
                           const SizedBox(width: 12),
                           Expanded(
                             child: _buildFilterButton(
                               icon: Icons.sort,
-                              text: 'Sort by Value',
-                              onTap: () {},
+                              text: _selectedSort,
+                              onTap: () => _showSortOptions(),
                             ),
                           ),
                         ],
@@ -329,7 +586,7 @@ class _PortfolioScreenState extends State<PortfolioScreen> {
                             ),
                           ),
                           const SizedBox(height: 16),
-                          _holdings.isEmpty
+                          _filteredHoldings.isEmpty
                               ? Container(
                                   padding: const EdgeInsets.all(32),
                                   decoration: BoxDecoration(
@@ -368,9 +625,10 @@ class _PortfolioScreenState extends State<PortfolioScreen> {
                               : ListView.builder(
                                   shrinkWrap: true,
                                   physics: const NeverScrollableScrollPhysics(),
-                                  itemCount: _holdings.length,
+                                  itemCount: _filteredHoldings.length,
                                   itemBuilder: (context, index) {
-                                    final holdingData = _holdings[index];
+                                    final holdingData =
+                                        _filteredHoldings[index];
                                     final holding =
                                         holdingData['holding']
                                             as PortfolioHolding;
@@ -486,146 +744,152 @@ class _PortfolioScreenState extends State<PortfolioScreen> {
     double profitLoss,
     double profitLossPercentage,
   ) {
-    return Container(
-      margin: const EdgeInsets.only(bottom: 12),
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: const Color(0xFF1A1A1A),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFF333333), width: 1),
-      ),
-      child: Row(
-        children: [
-          // Coin Icon
-          Container(
-            width: 48,
-            height: 48,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              border: Border.all(color: const Color(0xFF333333), width: 1),
-            ),
-            child: ClipOval(
-              child: holding.coinImage.isNotEmpty
-                  ? Image.network(
-                      holding.coinImage,
-                      width: 48,
-                      height: 48,
-                      fit: BoxFit.cover,
-                      errorBuilder: (context, error, stackTrace) {
-                        return Container(
-                          decoration: const BoxDecoration(
-                            color: Colors.grey,
-                            shape: BoxShape.circle,
-                          ),
-                          child: Center(
-                            child: Text(
-                              holding.coinSymbol.substring(0, 1),
-                              style: const TextStyle(
-                                color: Colors.white,
-                                fontWeight: FontWeight.bold,
-                                fontSize: 18,
+    return GestureDetector(
+      onTap: () => _editHolding(holding),
+      child: Container(
+        margin: const EdgeInsets.only(bottom: 12),
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: const Color(0xFF1A1A1A),
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: const Color(0xFF333333), width: 1),
+        ),
+        child: Row(
+          children: [
+            // Coin Icon
+            Container(
+              width: 48,
+              height: 48,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                border: Border.all(color: const Color(0xFF333333), width: 1),
+              ),
+              child: ClipOval(
+                child: holding.coinImage.isNotEmpty
+                    ? Image.network(
+                        holding.coinImage,
+                        width: 48,
+                        height: 48,
+                        fit: BoxFit.cover,
+                        errorBuilder: (context, error, stackTrace) {
+                          return Container(
+                            decoration: const BoxDecoration(
+                              color: Colors.grey,
+                              shape: BoxShape.circle,
+                            ),
+                            child: Center(
+                              child: Text(
+                                holding.coinSymbol.substring(0, 1),
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 18,
+                                ),
                               ),
                             ),
-                          ),
-                        );
-                      },
-                    )
-                  : Container(
-                      decoration: const BoxDecoration(
-                        color: Colors.grey,
-                        shape: BoxShape.circle,
-                      ),
-                      child: Center(
-                        child: Text(
-                          holding.coinSymbol.substring(0, 1),
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontWeight: FontWeight.bold,
-                            fontSize: 18,
+                          );
+                        },
+                      )
+                    : Container(
+                        decoration: const BoxDecoration(
+                          color: Colors.grey,
+                          shape: BoxShape.circle,
+                        ),
+                        child: Center(
+                          child: Text(
+                            holding.coinSymbol.substring(0, 1),
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontWeight: FontWeight.bold,
+                              fontSize: 18,
+                            ),
                           ),
                         ),
                       ),
-                    ),
+              ),
             ),
-          ),
-          const SizedBox(width: 16),
+            const SizedBox(width: 16),
 
-          // Coin Info
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+            // Coin Info
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    holding.coinName,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 16,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    '${holding.amount.toStringAsFixed(2)} ${holding.coinSymbol.toUpperCase()}',
+                    style: const TextStyle(color: Colors.grey, fontSize: 14),
+                  ),
+                ],
+              ),
+            ),
+
+            // Value and Performance
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.end,
               children: [
-                Text(
-                  holding.coinName,
+                FormattedNumberText(
+                  currentValue,
+                  isCurrency: true,
+                  decimalDigits: 2,
                   style: const TextStyle(
                     color: Colors.white,
                     fontSize: 16,
-                    fontWeight: FontWeight.w600,
+                    fontWeight: FontWeight.bold,
                   ),
                 ),
                 const SizedBox(height: 4),
-                Text(
-                  '${holding.amount.toStringAsFixed(2)} ${holding.coinSymbol.toUpperCase()}',
-                  style: const TextStyle(color: Colors.grey, fontSize: 14),
-                ),
-              ],
-            ),
-          ),
-
-          // Value and Performance
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              FormattedNumberText(
-                currentValue,
-                isCurrency: true,
-                decimalDigits: 2,
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 16,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-              const SizedBox(height: 4),
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  if (holding.canTrackProfitLoss) ...[
-                    Icon(
-                      profitLoss >= 0 ? Icons.trending_up : Icons.trending_down,
-                      color: profitLoss >= 0
-                          ? const Color(0xFF00FF88)
-                          : Colors.red,
-                      size: 16,
-                    ),
-                    const SizedBox(width: 4),
-                    Text(
-                      '${profitLossPercentage >= 0 ? '+' : ''}${profitLossPercentage.toStringAsFixed(2)}%',
-                      style: TextStyle(
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (holding.canTrackProfitLoss) ...[
+                      Icon(
+                        profitLoss >= 0
+                            ? Icons.trending_up
+                            : Icons.trending_down,
                         color: profitLoss >= 0
                             ? const Color(0xFF00FF88)
                             : Colors.red,
-                        fontSize: 14,
-                        fontWeight: FontWeight.w600,
+                        size: 16,
                       ),
-                    ),
-                  ] else ...[
-                    Icon(Icons.track_changes, color: Colors.grey, size: 16),
-                    const SizedBox(width: 4),
-                    Text(
-                      'No P&L data',
-                      style: TextStyle(
-                        color: Colors.grey,
-                        fontSize: 12,
-                        fontWeight: FontWeight.w500,
+                      const SizedBox(width: 4),
+                      Text(
+                        '${profitLossPercentage >= 0 ? '+' : ''}${profitLossPercentage.toStringAsFixed(2)}%',
+                        style: TextStyle(
+                          color: profitLoss >= 0
+                              ? const Color(0xFF00FF88)
+                              : Colors.red,
+                          fontSize: 14,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
-                    ),
+                    ] else ...[
+                      Icon(Icons.edit, color: Colors.grey, size: 16),
+                      const SizedBox(width: 4),
+                      Text(
+                        'Add purchase price',
+                        style: TextStyle(
+                          color: Colors.grey,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w500,
+                          decoration: TextDecoration.underline,
+                        ),
+                      ),
+                    ],
                   ],
-                ],
-              ),
-            ],
-          ),
-        ],
+                ),
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -634,6 +898,17 @@ class _PortfolioScreenState extends State<PortfolioScreen> {
     final result = await showDialog<bool>(
       context: context,
       builder: (context) => const AddHoldingDialog(),
+    );
+
+    if (result == true) {
+      _loadPortfolioData();
+    }
+  }
+
+  Future<void> _editHolding(PortfolioHolding holding) async {
+    final result = await showDialog<bool>(
+      context: context,
+      builder: (context) => AddHoldingDialog(existingHolding: holding),
     );
 
     if (result == true) {
