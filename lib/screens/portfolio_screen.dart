@@ -298,22 +298,15 @@ class _PortfolioScreenState extends State<PortfolioScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFF0A0A0A),
       appBar: AppBar(
-        backgroundColor: const Color(0xFF0A0A0A),
-        elevation: 0,
-        leading: const Icon(Icons.menu, color: Colors.white),
+        leading: const Icon(Icons.menu),
         title: const Text(
           'My Portfolio',
-          style: TextStyle(
-            color: Colors.white,
-            fontWeight: FontWeight.bold,
-            fontSize: 20,
-          ),
+          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 20),
         ),
         actions: [
           IconButton(
-            icon: const Icon(Icons.settings, color: Colors.white),
+            icon: const Icon(Icons.settings),
             onPressed: () {
               Navigator.push(
                 context,
@@ -325,14 +318,16 @@ class _PortfolioScreenState extends State<PortfolioScreen> {
         ],
       ),
       body: _isLoading
-          ? const Center(
+          ? Center(
               child: CircularProgressIndicator(
-                valueColor: AlwaysStoppedAnimation<Color>(Color(0xFF00FF88)),
+                valueColor: AlwaysStoppedAnimation<Color>(
+                  Theme.of(context).colorScheme.primary,
+                ),
               ),
             )
           : RefreshIndicator(
               onRefresh: _loadPortfolioData,
-              color: const Color(0xFF00FF88),
+              color: Theme.of(context).colorScheme.primary,
               child: SingleChildScrollView(
                 physics: const AlwaysScrollableScrollPhysics(),
                 child: Column(
@@ -351,8 +346,10 @@ class _PortfolioScreenState extends State<PortfolioScreen> {
                                 _totalBalance,
                                 isCurrency: true,
                                 decimalDigits: 2,
-                                style: const TextStyle(
-                                  color: Colors.white,
+                                style: TextStyle(
+                                  color: Theme.of(
+                                    context,
+                                  ).colorScheme.onSurface,
                                   fontSize: 24,
                                   fontWeight: FontWeight.bold,
                                 ),
@@ -368,7 +365,7 @@ class _PortfolioScreenState extends State<PortfolioScreen> {
                                 decimalDigits: 2,
                                 style: TextStyle(
                                   color: _portfolioChange >= 0
-                                      ? const Color(0xFF00FF88)
+                                      ? Theme.of(context).colorScheme.primary
                                       : Colors.red,
                                   fontSize: 20,
                                   fontWeight: FontWeight.bold,
@@ -380,7 +377,7 @@ class _PortfolioScreenState extends State<PortfolioScreen> {
                                     : '${_portfolioChange >= 0 ? '+' : ''}${((_portfolioChange / _totalBalance) * 100).toStringAsFixed(2)}%',
                                 style: TextStyle(
                                   color: _portfolioChange >= 0
-                                      ? const Color(0xFF00FF88)
+                                      ? Theme.of(context).colorScheme.primary
                                       : Colors.red,
                                   fontSize: 12,
                                   fontWeight: FontWeight.w600,
@@ -398,47 +395,59 @@ class _PortfolioScreenState extends State<PortfolioScreen> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Text(
+                          Text(
                             'Portfolio Performance',
-                            style: TextStyle(
-                              color: Colors.white,
-                              fontSize: 18,
-                              fontWeight: FontWeight.bold,
-                            ),
+                            style: Theme.of(context).textTheme.titleLarge
+                                ?.copyWith(fontWeight: FontWeight.bold),
                           ),
                           const SizedBox(height: 16),
                           Container(
                             height: 200,
                             padding: const EdgeInsets.all(16),
                             decoration: BoxDecoration(
-                              color: const Color(0xFF1A1A1A),
+                              color: Theme.of(context).cardTheme.color,
                               borderRadius: BorderRadius.circular(16),
                               border: Border.all(
-                                color: const Color(0xFF333333),
+                                color: Theme.of(
+                                  context,
+                                ).colorScheme.outline.withOpacity(0.2),
                                 width: 1,
                               ),
                             ),
                             child: _performanceData.isEmpty
-                                ? const Center(
+                                ? Center(
                                     child: Text(
                                       'No performance data available',
-                                      style: TextStyle(color: Colors.grey),
+                                      style: TextStyle(
+                                        color: Theme.of(context)
+                                            .colorScheme
+                                            .onSurface
+                                            .withOpacity(0.6),
+                                      ),
                                     ),
                                   )
                                 : _performanceData.length < 2
                                 ? Center(
                                     child: Text(
                                       'Insufficient data for chart (${_performanceData.length} points)',
-                                      style: const TextStyle(
-                                        color: Colors.grey,
+                                      style: TextStyle(
+                                        color: Theme.of(context)
+                                            .colorScheme
+                                            .onSurface
+                                            .withOpacity(0.6),
                                       ),
                                     ),
                                   )
                                 : _performanceData.every((value) => value == 0)
-                                ? const Center(
+                                ? Center(
                                     child: Text(
                                       'No portfolio value data',
-                                      style: TextStyle(color: Colors.grey),
+                                      style: TextStyle(
+                                        color: Theme.of(context)
+                                            .colorScheme
+                                            .onSurface
+                                            .withOpacity(0.6),
+                                      ),
                                     ),
                                   )
                                 : LineChart(
@@ -461,7 +470,9 @@ class _PortfolioScreenState extends State<PortfolioScreen> {
                                               })
                                               .toList(),
                                           isCurved: true,
-                                          color: const Color(0xFF00FF88),
+                                          color: Theme.of(
+                                            context,
+                                          ).colorScheme.primary,
                                           barWidth: 3,
                                           isStrokeCapRound: true,
                                           dotData: const FlDotData(show: false),
@@ -469,12 +480,14 @@ class _PortfolioScreenState extends State<PortfolioScreen> {
                                             show: true,
                                             gradient: LinearGradient(
                                               colors: [
-                                                const Color(
-                                                  0xFF00FF88,
-                                                ).withValues(alpha: 0.3),
-                                                const Color(
-                                                  0xFF00FF88,
-                                                ).withValues(alpha: 0.05),
+                                                Theme.of(context)
+                                                    .colorScheme
+                                                    .primary
+                                                    .withOpacity(0.3),
+                                                Theme.of(context)
+                                                    .colorScheme
+                                                    .primary
+                                                    .withOpacity(0.05),
                                               ],
                                               begin: Alignment.topCenter,
                                               end: Alignment.bottomCenter,
@@ -510,16 +523,22 @@ class _PortfolioScreenState extends State<PortfolioScreen> {
                                   ),
                                   decoration: BoxDecoration(
                                     color: isSelected
-                                        ? const Color(0xFF00FF88)
+                                        ? Theme.of(context).colorScheme.primary
                                         : isValid
                                         ? Colors.transparent
-                                        : const Color(0xFF0A0A0A),
+                                        : Theme.of(context).colorScheme.surface
+                                              .withOpacity(0.3),
                                     borderRadius: BorderRadius.circular(20),
                                     border: isValid
                                         ? Border.all(
                                             color: isSelected
-                                                ? const Color(0xFF00FF88)
-                                                : const Color(0xFF333333),
+                                                ? Theme.of(
+                                                    context,
+                                                  ).colorScheme.primary
+                                                : Theme.of(context)
+                                                      .colorScheme
+                                                      .outline
+                                                      .withOpacity(0.3),
                                             width: 1,
                                           )
                                         : null,
@@ -528,10 +547,17 @@ class _PortfolioScreenState extends State<PortfolioScreen> {
                                     range,
                                     style: TextStyle(
                                       color: isSelected
-                                          ? Colors.black
+                                          ? Theme.of(
+                                              context,
+                                            ).colorScheme.onPrimary
                                           : isValid
-                                          ? Colors.white
-                                          : Colors.grey,
+                                          ? Theme.of(
+                                              context,
+                                            ).colorScheme.onSurface
+                                          : Theme.of(context)
+                                                .colorScheme
+                                                .onSurface
+                                                .withOpacity(0.5),
                                       fontWeight: FontWeight.w600,
                                     ),
                                   ),
@@ -577,46 +603,54 @@ class _PortfolioScreenState extends State<PortfolioScreen> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Text(
+                          Text(
                             'Your Holdings',
-                            style: TextStyle(
-                              color: Colors.white,
-                              fontSize: 18,
-                              fontWeight: FontWeight.bold,
-                            ),
+                            style: Theme.of(context).textTheme.titleLarge
+                                ?.copyWith(fontWeight: FontWeight.bold),
                           ),
                           const SizedBox(height: 16),
                           _filteredHoldings.isEmpty
                               ? Container(
                                   padding: const EdgeInsets.all(32),
                                   decoration: BoxDecoration(
-                                    color: const Color(0xFF1A1A1A),
+                                    color: Theme.of(context).cardTheme.color,
                                     borderRadius: BorderRadius.circular(16),
                                     border: Border.all(
-                                      color: const Color(0xFF333333),
+                                      color: Theme.of(
+                                        context,
+                                      ).colorScheme.outline.withOpacity(0.2),
                                       width: 1,
                                     ),
                                   ),
-                                  child: const Column(
+                                  child: Column(
                                     children: [
                                       Icon(
                                         Icons.account_balance_wallet_outlined,
                                         size: 64,
-                                        color: Colors.grey,
+                                        color: Theme.of(context)
+                                            .colorScheme
+                                            .onSurface
+                                            .withOpacity(0.5),
                                       ),
-                                      SizedBox(height: 16),
+                                      const SizedBox(height: 16),
                                       Text(
                                         'No holdings yet',
-                                        style: TextStyle(
-                                          color: Colors.white,
-                                          fontSize: 18,
-                                          fontWeight: FontWeight.bold,
-                                        ),
+                                        style: Theme.of(context)
+                                            .textTheme
+                                            .titleLarge
+                                            ?.copyWith(
+                                              fontWeight: FontWeight.bold,
+                                            ),
                                       ),
-                                      SizedBox(height: 8),
+                                      const SizedBox(height: 8),
                                       Text(
                                         'Add your first crypto holding to start tracking your portfolio',
-                                        style: TextStyle(color: Colors.grey),
+                                        style: TextStyle(
+                                          color: Theme.of(context)
+                                              .colorScheme
+                                              .onSurface
+                                              .withOpacity(0.6),
+                                        ),
                                         textAlign: TextAlign.center,
                                       ),
                                     ],
@@ -659,8 +693,8 @@ class _PortfolioScreenState extends State<PortfolioScreen> {
             ),
       floatingActionButton: FloatingActionButton(
         onPressed: _showAddHoldingDialog,
-        backgroundColor: const Color(0xFF00FF88),
-        child: const Icon(Icons.add, color: Colors.black),
+        backgroundColor: Theme.of(context).colorScheme.primary,
+        child: Icon(Icons.add, color: Theme.of(context).colorScheme.onPrimary),
       ),
     );
   }
@@ -669,9 +703,12 @@ class _PortfolioScreenState extends State<PortfolioScreen> {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: const Color(0xFF1A1A1A),
+        color: Theme.of(context).cardTheme.color,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFF333333), width: 1),
+        border: Border.all(
+          color: Theme.of(context).colorScheme.outline.withOpacity(0.2),
+          width: 1,
+        ),
       ),
       child: Column(
         spacing: 8,
@@ -680,9 +717,8 @@ class _PortfolioScreenState extends State<PortfolioScreen> {
           if (subtitle == null)
             Text(
               title,
-              style: const TextStyle(
-                color: Colors.grey,
-                fontSize: 14,
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6),
                 fontWeight: FontWeight.w500,
               ),
             ),
@@ -692,9 +728,10 @@ class _PortfolioScreenState extends State<PortfolioScreen> {
               children: [
                 Text(
                   title,
-                  style: const TextStyle(
-                    color: Colors.grey,
-                    fontSize: 14,
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: Theme.of(
+                      context,
+                    ).colorScheme.onSurface.withOpacity(0.6),
                     fontWeight: FontWeight.w500,
                   ),
                 ),
@@ -717,21 +754,34 @@ class _PortfolioScreenState extends State<PortfolioScreen> {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         decoration: BoxDecoration(
-          color: const Color(0xFF1A1A1A),
+          color: Theme.of(context).cardTheme.color,
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: const Color(0xFF333333), width: 1),
+          border: Border.all(
+            color: Theme.of(context).colorScheme.outline.withOpacity(0.2),
+            width: 1,
+          ),
         ),
         child: Row(
           children: [
-            Icon(icon, color: Colors.grey, size: 20),
+            Icon(
+              icon,
+              color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6),
+              size: 20,
+            ),
             const SizedBox(width: 8),
             Expanded(
               child: Text(
                 text,
-                style: const TextStyle(color: Colors.white, fontSize: 13),
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  color: Theme.of(context).colorScheme.onSurface,
+                ),
               ),
             ),
-            const Icon(Icons.keyboard_arrow_down, color: Colors.grey, size: 20),
+            Icon(
+              Icons.keyboard_arrow_down,
+              color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6),
+              size: 20,
+            ),
           ],
         ),
       ),
@@ -750,9 +800,12 @@ class _PortfolioScreenState extends State<PortfolioScreen> {
         margin: const EdgeInsets.only(bottom: 12),
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: const Color(0xFF1A1A1A),
+          color: Theme.of(context).cardTheme.color,
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: const Color(0xFF333333), width: 1),
+          border: Border.all(
+            color: Theme.of(context).colorScheme.outline.withOpacity(0.2),
+            width: 1,
+          ),
         ),
         child: Row(
           children: [
@@ -762,7 +815,10 @@ class _PortfolioScreenState extends State<PortfolioScreen> {
               height: 48,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                border: Border.all(color: const Color(0xFF333333), width: 1),
+                border: Border.all(
+                  color: Theme.of(context).colorScheme.outline.withOpacity(0.3),
+                  width: 1,
+                ),
               ),
               child: ClipOval(
                 child: holding.coinImage.isNotEmpty
@@ -780,8 +836,10 @@ class _PortfolioScreenState extends State<PortfolioScreen> {
                             child: Center(
                               child: Text(
                                 holding.coinSymbol.substring(0, 1),
-                                style: const TextStyle(
-                                  color: Colors.white,
+                                style: TextStyle(
+                                  color: Theme.of(
+                                    context,
+                                  ).colorScheme.onSurface,
                                   fontWeight: FontWeight.bold,
                                   fontSize: 18,
                                 ),
@@ -798,8 +856,8 @@ class _PortfolioScreenState extends State<PortfolioScreen> {
                         child: Center(
                           child: Text(
                             holding.coinSymbol.substring(0, 1),
-                            style: const TextStyle(
-                              color: Colors.white,
+                            style: TextStyle(
+                              color: Theme.of(context).colorScheme.onSurface,
                               fontWeight: FontWeight.bold,
                               fontSize: 18,
                             ),
@@ -817,16 +875,18 @@ class _PortfolioScreenState extends State<PortfolioScreen> {
                 children: [
                   Text(
                     holding.coinName,
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 16,
+                    style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                       fontWeight: FontWeight.w600,
                     ),
                   ),
                   const SizedBox(height: 4),
                   Text(
                     '${holding.amount.toStringAsFixed(2)} ${holding.coinSymbol.toUpperCase()}',
-                    style: const TextStyle(color: Colors.grey, fontSize: 14),
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      color: Theme.of(
+                        context,
+                      ).colorScheme.onSurface.withOpacity(0.6),
+                    ),
                   ),
                 ],
               ),
@@ -840,11 +900,9 @@ class _PortfolioScreenState extends State<PortfolioScreen> {
                   currentValue,
                   isCurrency: true,
                   decimalDigits: 2,
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 16,
-                    fontWeight: FontWeight.bold,
-                  ),
+                  style: Theme.of(
+                    context,
+                  ).textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(height: 4),
                 Row(
@@ -856,7 +914,7 @@ class _PortfolioScreenState extends State<PortfolioScreen> {
                             ? Icons.trending_up
                             : Icons.trending_down,
                         color: profitLoss >= 0
-                            ? const Color(0xFF00FF88)
+                            ? Theme.of(context).colorScheme.primary
                             : Colors.red,
                         size: 16,
                       ),
@@ -865,19 +923,27 @@ class _PortfolioScreenState extends State<PortfolioScreen> {
                         '${profitLossPercentage >= 0 ? '+' : ''}${profitLossPercentage.toStringAsFixed(2)}%',
                         style: TextStyle(
                           color: profitLoss >= 0
-                              ? const Color(0xFF00FF88)
+                              ? Theme.of(context).colorScheme.primary
                               : Colors.red,
                           fontSize: 14,
                           fontWeight: FontWeight.w600,
                         ),
                       ),
                     ] else ...[
-                      Icon(Icons.edit, color: Colors.grey, size: 16),
+                      Icon(
+                        Icons.edit,
+                        color: Theme.of(
+                          context,
+                        ).colorScheme.onSurface.withOpacity(0.6),
+                        size: 16,
+                      ),
                       const SizedBox(width: 4),
                       Text(
                         'Add purchase price',
                         style: TextStyle(
-                          color: Colors.grey,
+                          color: Theme.of(
+                            context,
+                          ).colorScheme.onSurface.withOpacity(0.6),
                           fontSize: 12,
                           fontWeight: FontWeight.w500,
                           decoration: TextDecoration.underline,

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:adaptive_theme/adaptive_theme.dart';
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
@@ -18,26 +19,18 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   // Display settings
   String _defaultCurrency = 'USD';
-  String _appTheme = 'Dark';
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFF0A0A0A),
       appBar: AppBar(
-        backgroundColor: const Color(0xFF0A0A0A),
-        elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: Colors.white),
+          icon: const Icon(Icons.arrow_back),
           onPressed: () => Navigator.pop(context),
         ),
         title: const Text(
           'Settings',
-          style: TextStyle(
-            color: Colors.white,
-            fontWeight: FontWeight.bold,
-            fontSize: 20,
-          ),
+          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 20),
         ),
         centerTitle: true,
       ),
@@ -131,7 +124,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 _buildNavigationSetting(
                   icon: Icons.dark_mode,
                   title: 'App Theme',
-                  subtitle: _appTheme,
+                  subtitle: _getCurrentThemeName(),
                   onTap: () {
                     _showThemeDialog();
                   },
@@ -180,23 +173,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
   Widget _buildSectionTitle(String title) {
     return Text(
       title,
-      style: const TextStyle(
-        color: Colors.white,
-        fontSize: 20,
-        fontWeight: FontWeight.bold,
-      ),
+      style: Theme.of(
+        context,
+      ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
     );
   }
 
   Widget _buildSettingCard({required List<Widget> children}) {
-    return Container(
-      decoration: BoxDecoration(
-        color: const Color(0xFF1A1A1A),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFF333333), width: 1),
-      ),
-      child: Column(children: children),
-    );
+    return Card(child: Column(children: children));
   }
 
   Widget _buildToggleSetting({
@@ -213,29 +197,31 @@ class _SettingsScreenState extends State<SettingsScreen> {
             width: 40,
             height: 40,
             decoration: BoxDecoration(
-              color: const Color(0xFF333333),
+              color: Theme.of(context).colorScheme.surfaceContainer,
               borderRadius: BorderRadius.circular(8),
             ),
-            child: Icon(icon, color: Colors.white, size: 20),
+            child: Icon(
+              icon,
+              color: Theme.of(context).colorScheme.onSurface,
+              size: 20,
+            ),
           ),
           const SizedBox(width: 16),
           Expanded(
             child: Text(
               title,
-              style: const TextStyle(
-                color: Colors.white,
-                fontSize: 16,
-                fontWeight: FontWeight.w500,
-              ),
+              style: Theme.of(
+                context,
+              ).textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w500),
             ),
           ),
           Switch(
             value: value,
             onChanged: onChanged,
-            activeColor: const Color(0xFF00FF88),
-            activeTrackColor: const Color(0xFF00FF88).withOpacity(0.3),
-            inactiveThumbColor: Colors.grey.shade300,
-            inactiveTrackColor: Colors.grey.shade700,
+            activeThumbColor: Theme.of(context).colorScheme.primary,
+            activeTrackColor: Theme.of(
+              context,
+            ).colorScheme.primary.withValues(alpha: 0.3),
           ),
         ],
       ),
@@ -259,10 +245,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
               width: 40,
               height: 40,
               decoration: BoxDecoration(
-                color: const Color(0xFF333333),
+                color: Theme.of(context).colorScheme.surfaceContainer,
                 borderRadius: BorderRadius.circular(8),
               ),
-              child: Icon(icon, color: Colors.white, size: 20),
+              child: Icon(
+                icon,
+                color: Theme.of(context).colorScheme.onSurface,
+                size: 20,
+              ),
             ),
             const SizedBox(width: 16),
             Expanded(
@@ -271,9 +261,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 children: [
                   Text(
                     title,
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 16,
+                    style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                       fontWeight: FontWeight.w500,
                     ),
                   ),
@@ -281,13 +269,21 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     const SizedBox(height: 2),
                     Text(
                       subtitle,
-                      style: const TextStyle(color: Colors.grey, fontSize: 14),
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        color: Theme.of(
+                          context,
+                        ).colorScheme.onSurface.withValues(alpha: 0.6),
+                      ),
                     ),
                   ],
                 ],
               ),
             ),
-            const Icon(Icons.arrow_forward_ios, color: Colors.white, size: 16),
+            Icon(
+              Icons.arrow_forward_ios,
+              color: Theme.of(context).colorScheme.onSurface,
+              size: 16,
+            ),
           ],
         ),
       ),
@@ -307,10 +303,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
             width: 40,
             height: 40,
             decoration: BoxDecoration(
-              color: const Color(0xFF333333),
+              color: Theme.of(context).colorScheme.surfaceContainer,
               borderRadius: BorderRadius.circular(8),
             ),
-            child: Icon(icon, color: Colors.white, size: 20),
+            child: Icon(
+              icon,
+              color: Theme.of(context).colorScheme.onSurface,
+              size: 20,
+            ),
           ),
           const SizedBox(width: 16),
           Expanded(
@@ -319,16 +319,18 @@ class _SettingsScreenState extends State<SettingsScreen> {
               children: [
                 Text(
                   title,
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 16,
-                    fontWeight: FontWeight.w500,
-                  ),
+                  style: Theme.of(
+                    context,
+                  ).textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w500),
                 ),
                 const SizedBox(height: 2),
                 Text(
                   subtitle,
-                  style: const TextStyle(color: Colors.grey, fontSize: 14),
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: Theme.of(
+                      context,
+                    ).colorScheme.onSurface.withValues(alpha: 0.6),
+                  ),
                 ),
               ],
             ),
@@ -342,15 +344,28 @@ class _SettingsScreenState extends State<SettingsScreen> {
     return Container(
       height: 1,
       margin: const EdgeInsets.symmetric(horizontal: 16),
-      color: const Color(0xFF333333),
+      color: Theme.of(context).colorScheme.outline.withValues(alpha: 0.2),
     );
+  }
+
+  // Helper methods
+  String _getCurrentThemeName() {
+    final mode = AdaptiveTheme.of(context).mode;
+    switch (mode) {
+      case AdaptiveThemeMode.light:
+        return 'Light';
+      case AdaptiveThemeMode.dark:
+        return 'Dark';
+      case AdaptiveThemeMode.system:
+        return 'System';
+    }
   }
 
   // Dialog methods
   void _showNotificationSoundDialog() {
     showModalBottomSheet(
       context: context,
-      backgroundColor: const Color(0xFF1A1A1A),
+      backgroundColor: Theme.of(context).cardTheme.color,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
@@ -360,13 +375,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
+            Text(
               'Notification Sound',
-              style: TextStyle(
-                color: Colors.white,
-                fontSize: 18,
-                fontWeight: FontWeight.bold,
-              ),
+              style: Theme.of(
+                context,
+              ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 20),
             ...['Default', 'Chime', 'Bell', 'Silent'].map((sound) {
@@ -375,8 +388,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   sound,
                   style: TextStyle(
                     color: _notificationSound == sound
-                        ? const Color(0xFF00FF88)
-                        : Colors.white,
+                        ? Theme.of(context).colorScheme.primary
+                        : Theme.of(context).textTheme.bodyLarge?.color,
                     fontWeight: _notificationSound == sound
                         ? FontWeight.bold
                         : FontWeight.normal,
@@ -400,7 +413,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        backgroundColor: const Color(0xFF1A1A1A),
+        backgroundColor: Theme.of(context).cardTheme.color,
         title: const Text('Change PIN', style: TextStyle(color: Colors.white)),
         content: const Text(
           'This feature will be implemented in a future update.',
@@ -419,7 +432,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   void _showCurrencyDialog() {
     showModalBottomSheet(
       context: context,
-      backgroundColor: const Color(0xFF1A1A1A),
+      backgroundColor: Theme.of(context).cardTheme.color,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
@@ -429,13 +442,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
+            Text(
               'Default Currency',
-              style: TextStyle(
-                color: Colors.white,
-                fontSize: 18,
-                fontWeight: FontWeight.bold,
-              ),
+              style: Theme.of(
+                context,
+              ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 20),
             ...['USD', 'EUR', 'GBP', 'JPY', 'CAD', 'AUD'].map((currency) {
@@ -444,8 +455,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   currency,
                   style: TextStyle(
                     color: _defaultCurrency == currency
-                        ? const Color(0xFF00FF88)
-                        : Colors.white,
+                        ? Theme.of(context).colorScheme.primary
+                        : Theme.of(context).textTheme.bodyLarge?.color,
                     fontWeight: _defaultCurrency == currency
                         ? FontWeight.bold
                         : FontWeight.normal,
@@ -466,9 +477,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 
   void _showThemeDialog() {
+    final currentMode = AdaptiveTheme.of(context).mode;
+
     showModalBottomSheet(
       context: context,
-      backgroundColor: const Color(0xFF1A1A1A),
+      backgroundColor: Theme.of(context).cardTheme.color,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
@@ -478,32 +491,35 @@ class _SettingsScreenState extends State<SettingsScreen> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
+            Text(
               'App Theme',
-              style: TextStyle(
-                color: Colors.white,
-                fontSize: 18,
-                fontWeight: FontWeight.bold,
-              ),
+              style: Theme.of(
+                context,
+              ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 20),
-            ...['Light', 'Dark', 'System'].map((theme) {
+            ...[
+              ('Light', AdaptiveThemeMode.light),
+              ('Dark', AdaptiveThemeMode.dark),
+              ('System', AdaptiveThemeMode.system),
+            ].map((theme) {
+              final (name, mode) = theme;
+              final isSelected = currentMode == mode;
+
               return ListTile(
                 title: Text(
-                  theme,
+                  name,
                   style: TextStyle(
-                    color: _appTheme == theme
-                        ? const Color(0xFF00FF88)
-                        : Colors.white,
-                    fontWeight: _appTheme == theme
+                    color: isSelected
+                        ? Theme.of(context).colorScheme.primary
+                        : Theme.of(context).textTheme.bodyLarge?.color,
+                    fontWeight: isSelected
                         ? FontWeight.bold
                         : FontWeight.normal,
                   ),
                 ),
                 onTap: () {
-                  setState(() {
-                    _appTheme = theme;
-                  });
+                  AdaptiveTheme.of(context).setThemeMode(mode);
                   Navigator.pop(context);
                 },
               );
@@ -518,7 +534,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        backgroundColor: const Color(0xFF1A1A1A),
+        backgroundColor: Theme.of(context).cardTheme.color,
         title: const Text(
           'Terms of Service',
           style: TextStyle(color: Colors.white),
@@ -541,7 +557,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        backgroundColor: const Color(0xFF1A1A1A),
+        backgroundColor: Theme.of(context).cardTheme.color,
         title: const Text(
           'Privacy Policy',
           style: TextStyle(color: Colors.white),

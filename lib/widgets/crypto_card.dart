@@ -24,9 +24,12 @@ class CryptoCard extends StatelessWidget {
         margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: const Color(0xFF1A1A1A),
+          color: Theme.of(context).cardTheme.color,
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: const Color(0xFF333333), width: 1),
+          border: Border.all(
+            color: Theme.of(context).colorScheme.outline.withOpacity(0.2),
+            width: 1,
+          ),
           boxShadow: [
             BoxShadow(
               color: Colors.black.withValues(alpha: 0.3),
@@ -46,7 +49,9 @@ class CryptoCard extends StatelessWidget {
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
                     border: Border.all(
-                      color: const Color(0xFF333333),
+                      color: Theme.of(
+                        context,
+                      ).colorScheme.outline.withOpacity(0.3),
                       width: 1,
                     ),
                   ),
@@ -106,8 +111,7 @@ class CryptoCard extends StatelessWidget {
                     children: [
                       Text(
                         coin.name,
-                        style: const TextStyle(
-                          color: Colors.white,
+                        style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                           fontSize: 18,
                           fontWeight: FontWeight.w700,
                           letterSpacing: 0.5,
@@ -115,8 +119,10 @@ class CryptoCard extends StatelessWidget {
                       ),
                       Text(
                         coin.symbol,
-                        style: const TextStyle(
-                          color: Colors.grey,
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          color: Theme.of(
+                            context,
+                          ).colorScheme.onSurface.withOpacity(0.6),
                           fontSize: 14,
                           fontWeight: FontWeight.w500,
                           letterSpacing: 1.0,
@@ -133,8 +139,7 @@ class CryptoCard extends StatelessWidget {
                       coin.price,
                       isCurrency: true,
                       decimalDigits: 2,
-                      style: const TextStyle(
-                        color: Colors.white,
+                      style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                         fontSize: 18,
                         fontWeight: FontWeight.w700,
                         letterSpacing: 0.5,
@@ -147,12 +152,14 @@ class CryptoCard extends StatelessWidget {
                       ),
                       decoration: BoxDecoration(
                         color: coin.isPositiveChange
-                            ? const Color(0xFF00FF88).withValues(alpha: 0.1)
+                            ? Theme.of(
+                                context,
+                              ).colorScheme.primary.withValues(alpha: 0.1)
                             : Colors.red.withValues(alpha: 0.1),
                         borderRadius: BorderRadius.circular(12),
                         border: Border.all(
                           color: coin.isPositiveChange
-                              ? const Color(0xFF00FF88)
+                              ? Theme.of(context).colorScheme.primary
                               : Colors.red,
                           width: 1,
                         ),
@@ -161,7 +168,7 @@ class CryptoCard extends StatelessWidget {
                         '${coin.isPositiveChange ? '+' : ''}${coin.changePercent.toStringAsFixed(2)}%',
                         style: TextStyle(
                           color: coin.isPositiveChange
-                              ? const Color(0xFF00FF88)
+                              ? Theme.of(context).colorScheme.primary
                               : Colors.red,
                           fontSize: 12,
                           fontWeight: FontWeight.w600,
@@ -192,7 +199,7 @@ class CryptoCard extends StatelessWidget {
                       }).toList(),
                       isCurved: true,
                       color: coin.isPositiveChange
-                          ? const Color(0xFF00FF88)
+                          ? Theme.of(context).colorScheme.primary
                           : Colors.red,
                       barWidth: 3,
                       isStrokeCapRound: true,
@@ -202,12 +209,12 @@ class CryptoCard extends StatelessWidget {
                         gradient: LinearGradient(
                           colors: coin.isPositiveChange
                               ? [
-                                  const Color(
-                                    0xFF00FF88,
-                                  ).withValues(alpha: 0.3),
-                                  const Color(
-                                    0xFF00FF88,
-                                  ).withValues(alpha: 0.05),
+                                  Theme.of(
+                                    context,
+                                  ).colorScheme.primary.withValues(alpha: 0.3),
+                                  Theme.of(
+                                    context,
+                                  ).colorScheme.primary.withValues(alpha: 0.05),
                                 ]
                               : [
                                   Colors.red.withValues(alpha: 0.3),

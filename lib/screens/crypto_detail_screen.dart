@@ -121,12 +121,9 @@ class _CryptoDetailScreenState extends State<CryptoDetailScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFF0A0A0A),
       appBar: AppBar(
-        backgroundColor: const Color(0xFF0A0A0A),
-        elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: Colors.white),
+          icon: const Icon(Icons.arrow_back),
           onPressed: () => Navigator.pop(context),
         ),
         title: Row(
@@ -136,7 +133,10 @@ class _CryptoDetailScreenState extends State<CryptoDetailScreen> {
               height: 32,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                border: Border.all(color: const Color(0xFF333333), width: 1),
+                border: Border.all(
+                  color: Theme.of(context).colorScheme.outline.withOpacity(0.3),
+                  width: 1,
+                ),
               ),
               child: ClipOval(
                 child: (updatedCoin?.image ?? widget.coin.image).isNotEmpty
@@ -196,15 +196,19 @@ class _CryptoDetailScreenState extends State<CryptoDetailScreen> {
               children: [
                 Text(
                   widget.coin.name,
-                  style: const TextStyle(
-                    color: Colors.white,
+                  style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                     fontSize: 18,
                     fontWeight: FontWeight.bold,
                   ),
                 ),
                 Text(
                   widget.coin.symbol,
-                  style: const TextStyle(color: Colors.grey, fontSize: 14),
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: Theme.of(
+                      context,
+                    ).colorScheme.onSurface.withOpacity(0.6),
+                    fontSize: 14,
+                  ),
                 ),
               ],
             ),
@@ -214,7 +218,9 @@ class _CryptoDetailScreenState extends State<CryptoDetailScreen> {
           IconButton(
             icon: Icon(
               isFavorited ? Icons.star : Icons.star_border,
-              color: isFavorited ? const Color(0xFF8A2BE2) : Colors.white,
+              color: isFavorited
+                  ? Theme.of(context).colorScheme.tertiary
+                  : Theme.of(context).colorScheme.onSurface,
             ),
             onPressed: () {
               setState(() {
@@ -238,9 +244,7 @@ class _CryptoDetailScreenState extends State<CryptoDetailScreen> {
                     updatedCoin?.currentPrice ?? widget.coin.currentPrice,
                     isCurrency: true,
                     decimalDigits: 2,
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 32,
+                    style: Theme.of(context).textTheme.headlineMedium?.copyWith(
                       fontWeight: FontWeight.bold,
                     ),
                   ),
@@ -256,14 +260,16 @@ class _CryptoDetailScreenState extends State<CryptoDetailScreen> {
                           color:
                               (updatedCoin?.isPositiveChange ??
                                   widget.coin.isPositiveChange)
-                              ? const Color(0xFF00FF88).withValues(alpha: 0.1)
+                              ? Theme.of(
+                                  context,
+                                ).colorScheme.primary.withValues(alpha: 0.1)
                               : Colors.red.withValues(alpha: 0.1),
                           borderRadius: BorderRadius.circular(12),
                           border: Border.all(
                             color:
                                 (updatedCoin?.isPositiveChange ??
                                     widget.coin.isPositiveChange)
-                                ? const Color(0xFF00FF88)
+                                ? Theme.of(context).colorScheme.primary
                                 : Colors.red,
                             width: 1,
                           ),
@@ -274,7 +280,7 @@ class _CryptoDetailScreenState extends State<CryptoDetailScreen> {
                             color:
                                 (updatedCoin?.isPositiveChange ??
                                     widget.coin.isPositiveChange)
-                                ? const Color(0xFF00FF88)
+                                ? Theme.of(context).colorScheme.primary
                                 : Colors.red,
                             fontSize: 14,
                             fontWeight: FontWeight.w600,
@@ -282,9 +288,14 @@ class _CryptoDetailScreenState extends State<CryptoDetailScreen> {
                         ),
                       ),
                       const SizedBox(width: 8),
-                      const Text(
+                      Text(
                         'Last 24h',
-                        style: TextStyle(color: Colors.grey, fontSize: 14),
+                        style: TextStyle(
+                          color: Theme.of(
+                            context,
+                          ).colorScheme.onSurface.withOpacity(0.6),
+                          fontSize: 14,
+                        ),
                       ),
                     ],
                   ),
@@ -298,15 +309,18 @@ class _CryptoDetailScreenState extends State<CryptoDetailScreen> {
               margin: const EdgeInsets.symmetric(horizontal: 16),
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                color: const Color(0xFF1A1A1A),
+                color: Theme.of(context).cardTheme.color,
                 borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: const Color(0xFF333333), width: 1),
+                border: Border.all(
+                  color: Theme.of(context).colorScheme.outline.withOpacity(0.2),
+                  width: 1,
+                ),
               ),
               child: isLoadingChart
-                  ? const Center(
+                  ? Center(
                       child: CircularProgressIndicator(
                         valueColor: AlwaysStoppedAnimation<Color>(
-                          Color(0xFF00BFFF),
+                          Theme.of(context).colorScheme.primary,
                         ),
                       ),
                     )
@@ -324,7 +338,7 @@ class _CryptoDetailScreenState extends State<CryptoDetailScreen> {
                               );
                             }).toList(),
                             isCurved: true,
-                            color: const Color(0xFF00BFFF),
+                            color: Theme.of(context).colorScheme.primary,
                             barWidth: 3,
                             isStrokeCapRound: true,
                             dotData: const FlDotData(show: false),
@@ -332,12 +346,12 @@ class _CryptoDetailScreenState extends State<CryptoDetailScreen> {
                               show: true,
                               gradient: LinearGradient(
                                 colors: [
-                                  const Color(
-                                    0xFF00BFFF,
-                                  ).withValues(alpha: 0.3),
-                                  const Color(
-                                    0xFF00BFFF,
-                                  ).withValues(alpha: 0.05),
+                                  Theme.of(
+                                    context,
+                                  ).colorScheme.primary.withValues(alpha: 0.3),
+                                  Theme.of(
+                                    context,
+                                  ).colorScheme.primary.withValues(alpha: 0.05),
                                 ],
                                 begin: Alignment.topCenter,
                                 end: Alignment.bottomCenter,
@@ -367,14 +381,18 @@ class _CryptoDetailScreenState extends State<CryptoDetailScreen> {
                       ),
                       decoration: BoxDecoration(
                         color: isSelected
-                            ? const Color(0xFF8A2BE2)
+                            ? Theme.of(context).colorScheme.primary
                             : Colors.transparent,
                         borderRadius: BorderRadius.circular(20),
                       ),
                       child: Text(
                         range,
                         style: TextStyle(
-                          color: isSelected ? Colors.white : Colors.grey,
+                          color: isSelected
+                              ? Theme.of(context).colorScheme.onPrimary
+                              : Theme.of(
+                                  context,
+                                ).colorScheme.onSurface.withOpacity(0.6),
                           fontWeight: FontWeight.w600,
                         ),
                       ),
@@ -390,11 +408,9 @@ class _CryptoDetailScreenState extends State<CryptoDetailScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
+                  Text(
                     'Key Metrics',
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 20,
+                    style: Theme.of(context).textTheme.titleLarge?.copyWith(
                       fontWeight: FontWeight.bold,
                     ),
                   ),
@@ -446,11 +462,9 @@ class _CryptoDetailScreenState extends State<CryptoDetailScreen> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      const Text(
+                      Text(
                         'News',
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontSize: 20,
+                        style: Theme.of(context).textTheme.titleLarge?.copyWith(
                           fontWeight: FontWeight.bold,
                         ),
                       ),
@@ -458,10 +472,10 @@ class _CryptoDetailScreenState extends State<CryptoDetailScreen> {
                         onTap: () {
                           // Navigate to full news page
                         },
-                        child: const Text(
+                        child: Text(
                           'View All',
                           style: TextStyle(
-                            color: Color(0xFF8A2BE2),
+                            color: Theme.of(context).colorScheme.primary,
                             fontSize: 14,
                             fontWeight: FontWeight.w600,
                           ),
@@ -498,9 +512,12 @@ class _CryptoDetailScreenState extends State<CryptoDetailScreen> {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: const Color(0xFF1A1A1A),
+        color: Theme.of(context).cardTheme.color,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFF333333), width: 1),
+        border: Border.all(
+          color: Theme.of(context).colorScheme.outline.withOpacity(0.2),
+          width: 1,
+        ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -508,8 +525,8 @@ class _CryptoDetailScreenState extends State<CryptoDetailScreen> {
         children: [
           Text(
             title,
-            style: const TextStyle(
-              color: Colors.grey,
+            style: TextStyle(
+              color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6),
               fontSize: 11,
               fontWeight: FontWeight.w500,
             ),
@@ -518,11 +535,9 @@ class _CryptoDetailScreenState extends State<CryptoDetailScreen> {
           Flexible(
             child: Text(
               value,
-              style: const TextStyle(
-                color: Colors.white,
-                fontSize: 14,
-                fontWeight: FontWeight.bold,
-              ),
+              style: Theme.of(
+                context,
+              ).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.bold),
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
             ),
@@ -541,9 +556,12 @@ class _CryptoDetailScreenState extends State<CryptoDetailScreen> {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: const Color(0xFF1A1A1A),
+        color: Theme.of(context).cardTheme.color,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFF333333), width: 1),
+        border: Border.all(
+          color: Theme.of(context).colorScheme.outline.withOpacity(0.2),
+          width: 1,
+        ),
       ),
       child: Row(
         children: [
@@ -553,16 +571,19 @@ class _CryptoDetailScreenState extends State<CryptoDetailScreen> {
               children: [
                 Text(
                   source,
-                  style: const TextStyle(color: Colors.grey, fontSize: 12),
+                  style: TextStyle(
+                    color: Theme.of(
+                      context,
+                    ).colorScheme.onSurface.withOpacity(0.6),
+                    fontSize: 12,
+                  ),
                 ),
                 const SizedBox(height: 8),
                 Text(
                   headline,
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600,
-                  ),
+                  style: Theme.of(
+                    context,
+                  ).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
                 ),
               ],
             ),
