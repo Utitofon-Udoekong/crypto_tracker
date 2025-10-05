@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:adaptive_theme/adaptive_theme.dart';
+import 'package:animations/animations.dart';
 import 'screens/home_screen.dart';
 import 'screens/portfolio_screen.dart';
 import 'screens/settings_screen.dart';
@@ -131,7 +132,18 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
     final isDark = theme.brightness == Brightness.dark;
 
     return Scaffold(
-      body: _screens[_currentIndex],
+      body: PageTransitionSwitcher(
+        transitionBuilder: (child, primaryAnimation, secondaryAnimation) {
+          return SharedAxisTransition(
+            animation: primaryAnimation,
+            secondaryAnimation: secondaryAnimation,
+            transitionType: SharedAxisTransitionType.horizontal,
+            fillColor: theme.scaffoldBackgroundColor,
+            child: child,
+          );
+        },
+        child: _screens[_currentIndex],
+      ),
       bottomNavigationBar: Container(
         decoration: BoxDecoration(
           color: theme.bottomNavigationBarTheme.backgroundColor,

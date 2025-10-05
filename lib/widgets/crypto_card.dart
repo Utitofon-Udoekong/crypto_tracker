@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:fl_chart/fl_chart.dart';
+import 'package:animations/animations.dart';
 import '../models/crypto_coin.dart';
 import '../screens/crypto_detail_screen.dart';
 import '../widgets/formatted_number_text.dart';
@@ -11,15 +12,18 @@ class CryptoCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    return OpenContainer<bool>(
+      transitionType: ContainerTransitionType.fade,
+      transitionDuration: const Duration(milliseconds: 600),
+      openBuilder: (context, _) => CryptoDetailScreen(coin: coin),
+      closedBuilder: (context, openContainer) =>
+          _buildCardContent(context, openContainer),
+    );
+  }
+
+  Widget _buildCardContent(BuildContext context, VoidCallback openContainer) {
     return GestureDetector(
-      onTap: () {
-        Navigator.push(
-          context,
-          MaterialPageRoute(
-            builder: (context) => CryptoDetailScreen(coin: coin),
-          ),
-        );
-      },
+      onTap: openContainer,
       child: Container(
         margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
         padding: const EdgeInsets.all(16),
